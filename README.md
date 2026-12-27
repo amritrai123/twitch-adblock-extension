@@ -10,7 +10,7 @@ It should work in Chrome, Edge, Brave and other Chromium browsers, version 120 o
 
 ## Install
 
-1. **[Download the ZIP](https://github.com/amritrai123/twitch-adblock-extension/archive/refs/heads/main.zip)** and unzip it
+1. **[Download the ZIP](https://github.com/amritrai123/twitch-adblock-extension/archive/main.zip)** and unzip it
    somewhere permanent. The browser loads the extension from that folder at every start.
 2. Open `chrome://extensions`, `edge://extensions` or `brave://extensions`.
 3. Turn on **Developer mode**.
