@@ -2,7 +2,7 @@
 
 Blocks ads in Twitch live streams and updates its own blocking script.
 
-Works in Chrome, Edge, Brave and other Chromium browsers (version 120 or newer).
+Works in Chrome, Edge, Brave and other Chromium browsers.
 For Firefox, use [Violentmonkey](https://violentmonkey.github.io/) with the
 [vaft userscript](https://github.com/ryanbr/TwitchAdSolutions/raw/master/vaft/vaft.user.js), which also updates itself.
 
