@@ -11,18 +11,22 @@ For Firefox, use [Violentmonkey](https://violentmonkey.github.io/) with the
 1. Put this folder somewhere permanent. The browser loads the extension from it at every start.
 2. Open `chrome://extensions`, `edge://extensions` or `brave://extensions`.
 3. Turn on **Developer mode**, click **Load unpacked** and pick this folder.
-4. On the extension's **Details** page, turn on **Allow User Scripts**.
-5. Wait about a minute, then refresh Twitch.
+4. On Chrome 138 and newer, open the extension's **Details** page and turn on **Allow User Scripts**. On Chrome 120–137, **Developer mode** already enables user scripts. [Chrome's user script setup guide](https://developer.chrome.com/docs/extensions/reference/api/userScripts#enable-usage-of-the-userscripts-api)
+5. Wait about a minute for the extension to pick up the setting, then refresh any open Twitch tabs.
 
 Use only one Twitch ad blocker at a time. They conflict with each other.
 
 ## How updates work
 
-The extension checks GitHub for a new script every 6 hours and when the browser starts.
-If a check fails, it keeps the script it already has.
+The extension checks GitHub for a new script every 6 hours, when the browser starts,
+and when you enable user script access. It saves a download only after Chrome
+registers it. If a download fails or Chrome rejects it, the current script stays in use.
 
-Without **Allow User Scripts**, it runs the bundled `vaft.js` and cannot update. The icon shows `!`.
-Hover over the icon to see the script version in use.
+The extension runs on top-level Twitch pages and in supported Twitch embeds.
+These frame rules apply to both bundled and downloaded scripts.
+
+With user script access off, it runs the bundled `vaft.js` and the icon shows `!`.
+Hover over the icon to see its status. Refresh Twitch after changing user script access or receiving an update.
 
 Updates run on twitch.tv without review, so you are trusting the maintainer of
 [ryanbr/TwitchAdSolutions](https://github.com/ryanbr/TwitchAdSolutions).

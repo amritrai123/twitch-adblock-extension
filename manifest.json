@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Twitch Ad Block (vaft)",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Blocks ads in Twitch live streams and keeps its blocking script up to date from ryanbr/TwitchAdSolutions.",
   "permissions": ["userScripts", "scripting", "storage", "alarms"],
   "host_permissions": ["*://*.twitch.tv/*", "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/*"],
