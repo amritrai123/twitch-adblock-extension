@@ -8,9 +8,9 @@ For Firefox, use [Violentmonkey](https://violentmonkey.github.io/) with the
 
 ## Set up once
 
-1. Put this folder somewhere permanent. The browser loads the extension from it at every start.
+1. **[Download the extension (ZIP)](https://github.com/amritrai123/twitch-adblock-extension/archive/refs/heads/main.zip)** and unzip it somewhere permanent. The browser loads the extension from that folder at every start.
 2. Open `chrome://extensions`, `edge://extensions` or `brave://extensions`.
-3. Turn on **Developer mode**, click **Load unpacked** and pick this folder.
+3. Turn on **Developer mode**, click **Load unpacked** and pick the unzipped folder that contains `manifest.json`.
 4. On Chrome 138 and newer, open the extension's **Details** page and turn on **Allow User Scripts**. On Chrome 120–137, **Developer mode** already enables user scripts. [Chrome's user script setup guide](https://developer.chrome.com/docs/extensions/reference/api/userScripts#enable-usage-of-the-userscripts-api)
 5. Wait about a minute for the extension to pick up the setting, then refresh any open Twitch tabs.
 
