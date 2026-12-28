@@ -3,8 +3,8 @@
 A browser extension that hides ads in Twitch live streams. While an ad runs, it plays the channel's own recording of the
 same broadcast, then switches back to live.
 
-This is an early version. It has worked on real ads at the start of a stream and on simulated ads mid-stream. Real
-mid-stream ads still need testing.
+This is an early version. It has worked on real ads at the start of a stream and on simulated ads mid-stream. It has
+also covered one long real ad break mid-stream, according to its log. More of those still need testing.
 
 It should work in Chrome, Edge, Brave and other Chromium browsers, version 120 or newer. It has been tried in Chrome and Brave.
 

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { createEngine } = require(process.env.ADBLOCK ?? '../extension/adblock.js');
+const { createEngine, hookWorker, watchPauses } = require(process.env.ADBLOCK ?? '../extension/adblock.js');
 
 const MASTER = 'https://usher.ttvnw.net/api/v2/channel/hls/someone.m3u8?token=x';
 const LIVE = 'https://live.example/v1/playlist/1080.m3u8';
@@ -409,4 +409,66 @@ test('a restart of the broadcast keeps its discontinuity marker', async () => {
 test('opening the page just after a short ad marks where the ad was', async () => {
   const { poll } = setup();
   assert.match(await poll(live(110, { adFrom: 114, adTo: 124 }), 110), /112\.ts\n#EXT-X-DISCONTINUITY\n[^\n]*\n[^\n]*\n\S*\/124\.ts/);
+});
+
+test('the log says once per break when and how playback returned to live', async () => {
+  const returns = state => state.log.filter(line => /live on/.test(line));
+  const recorded = setup();
+  await playBreak(recorded.poll, { drift: 0.554 });
+  assert.equal(returns(recorded.state).length, 1);
+  assert.match(returns(recorded.state)[0], /^Back to live on someone, \d+\.\d s after the ad ended$/);
+  await playBreak(recorded.poll, { from: 202, adFrom: 240, adTo: 280, to: 320 });
+  assert.equal(returns(recorded.state).length, 2);
+  const unrecorded = setup({ recorded: false });
+  await playBreak(unrecorded.poll);
+  assert.deepEqual(returns(unrecorded.state), ['Skipped ahead to live on someone, 0.0 s after the ad ended']);
+});
+
+test('a request that Twitch cancels stays cancelled and is not logged as a failure', async t => {
+  const cancelled = new ReadableStream({ start: controller => controller.error('Request cancelled') });
+  const replies = { [MASTER]: () => new Response(MASTER_TEXT), [LIVE]: () => new Response(cancelled) };
+  const lines = [];
+  t.mock.method(console, 'log', line => lines.push(line));
+  globalThis.self = { fetch: async url => replies[url]?.() ?? new Response('', { status: 404 }) };
+  t.after(() => { delete globalThis.self; });
+  hookWorker(createEngine);
+  assert.equal(await (await self.fetch(MASTER)).text(), MASTER_TEXT);
+  await assert.rejects(async () => (await self.fetch(LIVE)).text(), error => error === 'Request cancelled');
+  assert.deepEqual(lines.filter(line => /Failed/.test(line)), []);
+});
+
+// Runs the pause watcher on a fake page. steps: [seconds until the next check, seconds the video moved, changes to the video].
+function watch(t, steps, { hidden = false } = {}) {
+  const video = { currentTime: 100, paused: false, readyState: 4, playbackRate: 1, offsetWidth: 1000, ahead: 5, buffered: { length: 1, end: () => video.currentTime + video.ahead } };
+  const stopped = { currentTime: 3, paused: true, readyState: 1, playbackRate: 1, offsetWidth: 0, buffered: { length: 0 } };
+  const lines = [];
+  let check, clock = 0;
+  t.mock.method(console, 'log', line => lines.push(line.replace(/^\[Twitch Ad Block\] (\d\d:\d\d:\d\d )?/, '')));
+  t.mock.method(performance, 'now', () => clock * 1000);
+  t.mock.method(globalThis, 'setInterval', callback => { check = callback; });
+  globalThis.document = { hidden, querySelectorAll: () => [stopped, video] };
+  t.after(() => { delete globalThis.document; });
+  watchPauses();
+  check();
+  for (const [seconds, moved, changes] of steps) { clock += seconds; video.currentTime += moved; Object.assign(video, changes); check(); }
+  return lines;
+}
+const steady = (count, step) => Array.from({ length: count }, () => [step, step]);
+
+test('a background tab that plays normally logs no pauses', t => {
+  assert.deepEqual(watch(t, [...steady(5, 1), ...steady(5, 60)], { hidden: true }), []);
+});
+
+test('a pause in a background tab is logged with its real length', t => {
+  assert.deepEqual(watch(t, [[60, 60], [60, 53], [60, 60]], { hidden: true }), ['Picture stood still for 7.0 s (tab in background)']);
+});
+
+test('a freeze in front of the viewer is logged with its length', t => {
+  const still = (count, changes) => Array.from({ length: count }, () => [0.25, 0, changes]);
+  assert.deepEqual(watch(t, [...steady(8, 0.25), ...still(20, { paused: true, readyState: 2, ahead: 0 }), [0.25, 0.25, { paused: false, readyState: 4, ahead: 5 }]]), ['Picture stood still for 5.0 s']);
+});
+
+test('pausing the video yourself is not logged', t => {
+  const still = Array.from({ length: 200 }, () => [0.25, 0, { paused: true }]);
+  assert.deepEqual(watch(t, [...steady(8, 0.25), ...still, [0.25, 0.25, { paused: false }]]), []);
 });

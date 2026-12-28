@@ -344,7 +344,7 @@
       if (!channel || !list.length) return;
       // The same addresses mean the same session, so the player's numbering carries on.
       const stream = list.map(info => variants.get(info.url)?.stream).find(Boolean) ??
-        { channel, timeline: [], nextSequence: 0, touched: false, inBreak: false, knownLive: [], shift: null, isMeasured: false, isAdrift: false, lastAdDate: -Infinity, recordings: null, opening: null, retryAt: 0, progressAt: now(), breakOverAt: 0, usedAt: now(), lastProblem: '', queue: Promise.resolve() };
+        { channel, timeline: [], nextSequence: 0, touched: false, inBreak: false, isReturning: false, knownLive: [], shift: null, isMeasured: false, isAdrift: false, lastAdDate: -Infinity, recordings: null, opening: null, retryAt: 0, progressAt: now(), breakOverAt: 0, usedAt: now(), lastProblem: '', queue: Promise.resolve() };
       for (const [key, variant] of variants) if (variant.stream !== stream && variant.stream.channel === channel && now() - variant.stream.usedAt > FORGET) variants.delete(key);
       for (const info of list) if (!variants.has(info.url)) variants.set(info.url, { stream, info, live: new Map(), recording: null, sequence: 0 });
       prepareRecording(stream);
@@ -380,6 +380,7 @@
         stream.inBreak = inBreak;
         log(inBreak ? 'Ad break started on ' + stream.channel : 'Ad break over on ' + stream.channel);
         if (inBreak) {
+          stream.isReturning = true;
           // Broadcast restarts can shift either clock, so measure again for each break.
           stream.isMeasured = false;
           if (!stream.isAdrift) stream.shift = null;
@@ -396,6 +397,11 @@
       }
       // On failure, keep serving what we have: a short wait beats showing the ad.
       await extend(stream, variant, playlist).catch(error => log('Could not extend the stream: ' + error.message));
+      const back = stream.isReturning && !inBreak && stream.timeline.find(e => e.key && e.date > stream.lastAdDate);
+      if (back) {
+        stream.isReturning = false;
+        log((back.jump ? 'Skipped ahead to live on ' : 'Back to live on ') + stream.channel + ', ' + ((now() - stream.breakOverAt) / 1000).toFixed(1) + ' s after the ad ended');
+      }
       return render(stream, variant, playlist);
     }
 
@@ -412,15 +418,15 @@
   // Runs at the top of Twitch's video worker, which fetches the playlists.
   function hookWorker(createEngine) {
     const realFetch = self.fetch;
-    const log = message => console.log('[Twitch Ad Block] ' + message);
+    const log = message => console.log('[Twitch Ad Block] ' + new Date().toLocaleTimeString('en-GB') + ' ' + message);
     const engine = createEngine({ fetch: (...args) => realFetch(...args), log });
     self.fetch = async (input, init) => {
       const response = await realFetch(input, init);
       const url = typeof input === 'string' ? input : input?.url ?? String(input);
       const isMaster = /^https:\/\/usher\.ttvnw\.net\/.*\/channel\/hls\/[^/]+\.m3u8/.test(url);
       if (!response.ok || (!isMaster && !engine.isPlaylist(url))) return response;
+      const text = await response.clone().text(); // fails if Twitch cancels the request, as it would without us
       try {
-        const text = await response.clone().text();
         if (isMaster) { engine.onMaster(url, text); return response; }
         const served = await engine.onPlaylist(url, text);
         if (served !== text) return new Response(served, { headers: { 'Content-Type': 'application/vnd.apple.mpegurl' } });
@@ -452,6 +458,32 @@
     };
   }
 
-  if (typeof module === 'object') module.exports = { createEngine };
-  else hookPage();
+  // Logs how long the picture stands still when nobody paused it. Changes nothing.
+  function watchPauses() {
+    const log = message => console.log('[Twitch Ad Block] ' + new Date().toLocaleTimeString('en-GB') + ' ' + message + (document.hidden ? ' (tab in background)' : ''));
+    const seen = new WeakMap(); // video -> { time, movedAt, isFrozen, isLong }
+    setInterval(() => {
+      const [video] = [...document.querySelectorAll('video')].sort((a, b) => b.offsetWidth - a.offsetWidth);
+      if (!video) return;
+      const now = performance.now(), last = seen.get(video), time = video.currentTime;
+      if (last && time === last.time) {
+        // Twitch also pauses the video when it runs out. A viewer's pause leaves video loaded ahead.
+        const ahead = video.buffered.length ? video.buffered.end(video.buffered.length - 1) - time : 0;
+        if (video.paused && video.readyState > 2 && ahead > 0.5 && !last.isFrozen) last.movedAt = now;
+        else last.isFrozen = true;
+        if (now - last.movedAt >= 30_000 && time > 0 && !last.isLong) { last.isLong = true; log('Picture has stood still for 30 s and is still waiting'); }
+        return;
+      }
+      if (last?.time > 0) {
+        // Browsers check background tabs as rarely as once a minute, so subtract what did play since the last check.
+        const seconds = (now - last.movedAt) / 1000 - Math.max(0, time - last.time) / video.playbackRate;
+        if (seconds >= 1) log('Picture stood still for ' + seconds.toFixed(1) + ' s');
+        if (!video.readyState) log('The player stopped or loaded another stream');
+      }
+      seen.set(video, { time, movedAt: now, isFrozen: false, isLong: false });
+    }, 250);
+  }
+
+  if (typeof module === 'object') module.exports = { createEngine, hookWorker, watchPauses };
+  else { hookPage(); watchPauses(); }
 })();

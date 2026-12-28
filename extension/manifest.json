@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Twitch Ad Block (recording)",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "During ad breaks, plays the channel's own in-progress recording instead of the ad.",
   "minimum_chrome_version": "120",
   "content_scripts": [
