@@ -16,6 +16,16 @@ function packet(seconds) {
   b.set([0x47, 0x40, 0, 0x10, 0, 0, 1, 0xe0, 0, 0, 0x80, 0x80, 5, 0x21 | (hi << 1), (t >> 22) & 255, ((t >> 14) & 254) | 1, (t >> 7) & 255, ((t << 1) & 254) | 1]);
   return b;
 }
+
+// MP4 as Twitch sends it: an init segment (audio track 1, video track 2) and fragments that hold both tracks.
+const box = (type, ...parts) => { const body = Buffer.concat(parts), head = Buffer.alloc(8); head.writeUInt32BE(body.length + 8); head.write(type, 4); return Buffer.concat([head, body]); };
+const u32 = (...numbers) => { const b = Buffer.alloc(numbers.length * 4); numbers.forEach((n, i) => b.writeUInt32BE(n, i * 4)); return b; };
+const track = (id, kind, scale) => box('trak', box('tkhd', u32(0, 0, 0, id)), box('mdia', box('mdhd', u32(0, 0, 0, scale, 0)), box('hdlr', u32(0, 0), Buffer.from(kind))));
+const MP4_INIT = box('moov', track(1, 'soun', 48000), track(2, 'vide', 60000));
+function fragment(seconds, { wide = false } = {}) {
+  const time = t => box('tfdt', wide ? u32(1 << 24, Math.floor(t / 2 ** 32), t % 2 ** 32) : u32(0, t));
+  return box('moof', box('traf', box('tfhd', u32(0, 1)), time(7)), box('traf', box('tfhd', u32(0, 2)), time(Math.round(seconds * 60000))));
+}
 const iso = s => new Date((START + s) * 1000).toISOString();
 
 // Live playlist from second `from`; segments at or after `adFrom` and before `adTo` are ads.
@@ -36,7 +46,7 @@ function live(from, { adFrom = Infinity, adTo = Infinity, count = 10, prefetch =
 
 const MASTER_TEXT = '#EXTM3U\n#EXT-X-STREAM-INF:RESOLUTION=1920x1080,CODECS="avc1.64002A,mp4a",FRAME-RATE=60\n' + LIVE + '\n#EXT-X-STREAM-INF:RESOLUTION=1280x720,CODECS="avc1.4D401F,mp4a",FRAME-RATE=60\n' + LIVE_720 + '\n';
 
-function setup({ recorded = true, master = MASTER_TEXT, media = second => CLOCK + second } = {}) {
+function setup({ recorded = true, master = MASTER_TEXT, media = second => CLOCK + second, mp4 = false } = {}) {
   // recordedTo: live second the recording has reached. fail: URL -> HTTP status, if that request should fail.
   // gapAt: live second at which the recording has a discontinuity; its clock continues 8 s later.
   const state = { recordedTo: 0, clock: 1e6, auth: [], log: [], opened: 0, fail: () => 0, media, gapAt: Infinity };
@@ -55,11 +65,12 @@ function setup({ recorded = true, master = MASTER_TEXT, media = second => CLOCK 
     if (url.includes('/vod/')) return new Response('#EXTM3U\n#EXT-X-STREAM-INF:RESOLUTION=1280x720,CODECS="avc1.4D401F,mp4a",FRAME-RATE=60\nhttps://rec.example/720/i.m3u8\n#EXT-X-STREAM-INF:RESOLUTION=1920x1080,CODECS="avc1.64002A,mp4a",FRAME-RATE=60\nhttps://rec.example/1080/i.m3u8\n');
     if (url.endsWith('/i.m3u8')) {
       const total = Math.floor((state.recordedTo - RECORDING_START) / 10);
-      return new Response('#EXTM3U\n#EXT-X-TARGETDURATION:10\n' + Array.from({ length: total }, (_, i) => (RECORDING_START + i * 10 === state.gapAt ? '#EXT-X-DISCONTINUITY\n' : '') + '#EXTINF:10.000,\n' + i + '.ts\n').join(''));
+      return new Response('#EXTM3U\n#EXT-X-TARGETDURATION:10\n' + (mp4 ? '#EXT-X-MAP:URI="init.mp4"\n' : '') + Array.from({ length: total }, (_, i) => (RECORDING_START + i * 10 === state.gapAt ? '#EXT-X-DISCONTINUITY\n' : '') + '#EXTINF:10.000,\n' + i + '.ts\n').join(''));
     }
+    if (url.endsWith('/init.mp4')) return new Response(MP4_INIT);
     const at = Number(url.match(/(\d+)\.ts$/)[1]);
     const second = url.startsWith('https://rec') ? RECORDING_START + at * 10 : at;
-    return new Response(packet(state.media(url.startsWith('https://rec') && second >= state.gapAt ? second + 8 : second)));
+    return new Response((mp4 ? fragment : packet)(state.media(url.startsWith('https://rec') && second >= state.gapAt ? second + 8 : second)));
   };
   const engine = createEngine({ fetch, now: () => state.clock, log: message => state.log.push(message) });
   engine.onMaster(MASTER, master);
@@ -327,6 +338,52 @@ test('a break returns to live when Twitch dates the live video after the ad diff
     assert.ok(back?.start <= 170, 'drift ' + drift + ': back at ' + back?.start);
     assert.equal(new Set(all.map(s => s.url)).size, all.length, 'nothing repeats');
   }
+});
+
+test('a gap in updates that outlasts the ad does not delay the return to live', async () => {
+  // The computer sleeps or the connection drops during the ad. By the next update, no ad is left in the playlist.
+  for (const drift of [0, 0.554, -0.554]) for (const lag of [4, 8, 14]) {
+    const { poll, state } = setup(), given = new Map(), name = 'drift ' + drift + ', lag ' + lag;
+    let back = Infinity, logged = Infinity;
+    for (let t = 100; t <= 200; t += t === 130 ? 32 : 2) {
+      if (t === 162) state.clock += 30_000;
+      const text = await poll(live(t, { adFrom: 120, adTo: 160, drift }), t + 20 - lag);
+      assert.doesNotMatch(text, /ads\.example|stitched/);
+      for (const s of served(text)) given.set(s.sequence, s);
+      if (t >= 162 && !served(text).at(-1).recording) back = Math.min(back, t);
+      if (state.log.some(line => /live on/.test(line))) logged = Math.min(logged, t);
+    }
+    assert.ok(back <= 164, name + ': back ' + (back - 162) + ' s after the first update');
+    assert.equal(logged, back, name + ': logged when it happened');
+    assertContinuous([...given.values()].sort((a, b) => a.sequence - b.sequence));
+  }
+});
+
+test('MP4 timestamps come from the video track, in both sizes', async () => {
+  const read = (init, start) => createEngine({ fetch: async url => new Response(url.endsWith('init.mp4') ? init : start) }).mediaTime({ url: 'https://live.example/1.mp4', map: 'https://live.example/init.mp4' });
+  assert.equal(await read(MP4_INIT, fragment(55096)), 55096);
+  assert.equal(await read(MP4_INIT, fragment(100_000, { wide: true })), 100_000); // too large for 32 bits
+  await assert.rejects(read(MP4_INIT, box('mdat')), /No video timestamp/);
+});
+
+test('a break on an MP4 channel is filled and every segment follows its own init segment', async () => {
+  const { poll } = setup({ mp4: true }), given = new Map();
+  for (let t = 100; t <= 200; t += 2) {
+    const playlist = live(t, { adFrom: 120, adTo: 160, drift: 0.554 }).replace('#EXT-X-MEDIA-SEQUENCE', '#EXT-X-MAP:URI="https://live.example/init.mp4"\n#EXT-X-MEDIA-SEQUENCE');
+    const text = await poll(playlist, t + 12);
+    assert.doesNotMatch(text, /ads\.example|stitched/);
+    let map = '';
+    for (const line of text.split('\n')) {
+      if (line.startsWith('#EXT-X-MAP')) map = line.match(/URI="([^"]+)"/)[1];
+      else if (line.startsWith('https:')) assert.equal(new URL(map).host, new URL(line).host, line);
+    }
+    for (const s of served(text)) given.set(s.sequence, s);
+  }
+  const all = [...given.values()].sort((a, b) => a.sequence - b.sequence);
+  assertContinuous(all);
+  assert.ok(all.some(s => s.recording));
+  assert.equal(all.at(-1).recording, false);
+  assert.equal(all.at(-1).start, 218);
 });
 
 test('a second ad that starts before the return to live repeats nothing', async () => {

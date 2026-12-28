@@ -375,7 +375,7 @@
         return text;
       }
 
-      const inBreak = playlist.hasAds && !playlist.endsLive;
+      const inBreak = playlist.hasAds && !playlist.endsLive, isOver = stream.inBreak && !inBreak;
       if (inBreak !== stream.inBreak) {
         stream.inBreak = inBreak;
         log(inBreak ? 'Ad break started on ' + stream.channel : 'Ad break over on ' + stream.channel);
@@ -389,9 +389,10 @@
         } else stream.breakOverAt = now();
       }
       stream.touched = true;
-      const lastAd = playlist.segments.findLast(s => !s.isLive);
-      if (playlist.endsLive && lastAd?.date > stream.lastAdDate + 1) {
-        stream.lastAdDate = lastAd.date;
+      // After a gap in updates, the ads may have left the playlist already: then they were before its first segment.
+      const adDate = playlist.segments.findLast(s => !s.isLive)?.date ?? (isOver ? playlist.segments[0].date - 0.01 : NaN);
+      if (playlist.endsLive && (isOver || adDate > stream.lastAdDate + 1)) {
+        stream.lastAdDate = adDate;
         stream.isMeasured = false;
         stream.isAdrift = stream.timeline.length > 0;
       }

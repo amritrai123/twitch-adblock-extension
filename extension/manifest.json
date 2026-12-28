@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Twitch Ad Block (recording)",
-  "version": "0.2.2",
-  "description": "During ad breaks, plays the channel's own in-progress recording instead of the ad.",
+  "name": "Ad Break Skipper for Twitch",
+  "version": "0.2.4",
+  "description": "During ad breaks, plays the channel's own in-progress recording instead of the ad. Not affiliated with Twitch.",
+  "icons": { "128": "icon128.png" },
   "minimum_chrome_version": "120",
   "content_scripts": [
     {
