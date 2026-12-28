@@ -11,6 +11,12 @@ During an ad break in a Twitch live stream, the extension plays the channel's ow
 ad. It runs on twitch.tv pages and inside Twitch players embedded in other websites. On other websites it runs only
 inside the Twitch player and cannot see the rest of the page.
 
+## Your choice
+
+After you install it, the extension opens a page that explains what it reads and sends. It does nothing on Twitch until
+you click "Agree and turn on". To change your mind, click the extension's toolbar button, choose "Turn off", then
+refresh any open Twitch tabs.
+
 ## What it reads in your browser
 
 - **The channel you are watching and the stream's playlist** (the list of video pieces the player loads). It needs these
@@ -35,8 +41,9 @@ can see your IP address and browser type. Twitch handles what it receives under 
 
 ## What it stores
 
-Nothing is saved to your device. While a stream is open, the extension keeps its playlist in memory, and this is gone
-when you close the tab.
+The extension saves one setting on your device: whether you agreed. Removing the extension deletes it.
+
+While a stream is open, the extension keeps its playlist in memory, and this is gone when you close the tab.
 
 It also writes short status messages to the browser's developer console, such as the channel name and when an ad break
 started. They stay in your browser. The developer sees them only if you choose to copy and send them.

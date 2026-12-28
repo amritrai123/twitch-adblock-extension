@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad Break Skipper for Twitch</title>
+<link rel="icon" href="icon128.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 20px; background: #0f0f12; color: #e6e6ea; font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 24px; line-height: 1.25; color: #fff; }
+  h2 { margin: 0 0 8px; font-size: 20px; color: #fff; }
+  h3 { margin: 20px 0 4px; font-size: 16px; color: #fff; }
+  p { margin: 0 0 8px; }
+  a { color: #bf94ff; }
+  #status { margin: 0 0 24px; padding: 12px 16px; border-left: 4px solid #9147ff; border-radius: 4px; background: #1c1b22; color: #fff; }
+  #error { color: #ff9a9a; }
+  #choices { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 16px; }
+  button { flex: 1 1 220px; min-height: 48px; padding: 10px 20px; border: 0; border-radius: 6px; background: #9147ff; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: #7d2ff0; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #status:focus { outline: none; }
+  footer { margin-top: 24px; color: #adadb8; font-size: 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon128.png" alt="" width="48" height="48">
+    <h1>Ad Break Skipper for Twitch</h1>
+  </header>
+
+  <p id="status" tabindex="-1" hidden></p>
+
+  <h2 id="intro" hidden>Before you start</h2>
+  <p>During an ad break, this extension plays the channel's own recording instead of the ad. To do that, it needs to use some data.</p>
+
+  <h3>What it reads</h3>
+  <p>The channel you are watching, the stream's playlist, and whether the video is playing or frozen.</p>
+
+  <h3>What it sends to Twitch</h3>
+  <p>The channel name, the ID of its recording, and a random ID created anew for each lookup. It also requests pieces of the recording and the live stream from Twitch's video servers.</p>
+  <p>These requests are sent without your Twitch login or cookies. As with any web request, the servers can see your IP address and browser type.</p>
+
+  <h3>What the developer receives</h3>
+  <p>Nothing.</p>
+
+  <p><a href="https://github.com/amritrai123/twitch-adblock-extension/blob/main/PRIVACY.md" target="_blank" rel="noopener">Read the privacy policy</a></p>
+
+  <div id="choices">
+    <button type="button" id="agree" hidden>Agree and turn on</button>
+    <button type="button" id="decline" hidden>No thanks</button>
+    <button type="button" id="turn-off" hidden>Turn off</button>
+  </div>
+  <p id="error" role="alert"></p>
+
+  <footer>
+    <p>To open this page again, click the extension's toolbar button.</p>
+    <p>Not affiliated with Twitch.</p>
+  </footer>
+</main>
+<script src="consent.js"></script>
+</body>
+</html>

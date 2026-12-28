@@ -15,13 +15,21 @@ It should work in Chrome, Edge, Brave and other Chromium browsers, version 120 o
 2. Open `chrome://extensions`, `edge://extensions` or `brave://extensions`.
 3. Turn on **Developer mode**.
 4. Click **Load unpacked** and pick the `extension` folder inside the unzipped folder.
-5. Turn off any other Twitch ad blocker. Two at once conflict with each other.
-6. Refresh any open Twitch tabs.
+5. On the page that opens, read what data the extension uses and click **Agree and turn on**. It does nothing on Twitch
+   until you do.
+6. Turn off any other Twitch ad blocker. Two at once conflict with each other.
+7. Refresh any open Twitch tabs.
 
 ## Update
 
 The extension does not update itself. Download the ZIP again, replace the old folder, click the reload icon on the
 extension's card, and refresh your Twitch tabs.
+
+When you update from 0.2.4 or older, the extension stays off until you click **Agree and turn on**.
+
+## Turn it off
+
+Click the extension's toolbar button, choose **Turn off**, and refresh your Twitch tabs.
 
 ## What to expect
 
@@ -40,7 +48,8 @@ your Twitch login. The [privacy policy](PRIVACY.md) has the details.
 ## Report a problem
 
 Leave the tab open, press F12, open **Console** and type `Twitch Ad Block` in the filter box. Send a screenshot of
-those lines and the channel name. If there are no lines, the extension is not running in that tab. Refresh it and try again.
+those lines and the channel name. If there are no lines, the extension is not running in that tab. Click its
+toolbar button to check that it is on, then refresh the tab and try again.
 
 ## Tests
 
