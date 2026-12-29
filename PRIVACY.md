@@ -1,4 +1,4 @@
-# Privacy policy: Ad Break Skipper for Twitch
+# Privacy policy: Ad Break Skipper
 
 Last updated: December 28, 2026
 
@@ -70,4 +70,4 @@ Changes to this policy will be posted on this page with a new date. For question
 <https://github.com/amritrai123/twitch-adblock-extension/issues>. Issues are public, so do not include personal
 information.
 
-Ad Break Skipper for Twitch is an independent project. It is not affiliated with or endorsed by Twitch.
+Ad Break Skipper is an independent project. It is not affiliated with or endorsed by Twitch.

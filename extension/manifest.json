@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Ad Break Skipper for Twitch",
-  "version": "0.2.6",
-  "description": "During ad breaks, plays the channel's own in-progress recording instead of the ad. Not affiliated with Twitch.",
+  "name": "Ad Break Skipper",
+  "version": "0.2.7",
+  "description": "During Twitch ad breaks, plays the channel's own in-progress recording instead of the ad. Not affiliated with Twitch.",
   "icons": { "128": "icon128.png" },
   "minimum_chrome_version": "120",
   "permissions": ["storage", "scripting"],
   "host_permissions": ["*://*.twitch.tv/*"],
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Ad Break Skipper for Twitch" }
+  "action": { "default_title": "Ad Break Skipper" }
 }

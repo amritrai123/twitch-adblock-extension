@@ -1,9 +1,9 @@
-# Ad Break Skipper for Twitch
+# Ad Break Skipper
 
 A browser extension that hides ads in Twitch live streams. While an ad runs, it plays the channel's own recording of the
 same broadcast, then switches back to live.
 
-This is an early version, called "Twitch Ad Block" before 0.2.3. It has worked on real ads at the start of a stream and in
+This is an early version. It was called "Ad Break Skipper for Twitch" before 0.2.7 and "Twitch Ad Block" before 0.2.3. It has worked on real ads at the start of a stream and in
 the middle of one, including breaks of more than 3 minutes.
 
 ## Pick your version
@@ -12,8 +12,8 @@ There are two ZIPs. They contain the same extension, but each one works only in 
 
 | Your browser | ZIP to use |
 |---|---|
-| Chrome, Edge, Brave, and other Chromium browsers, version 120 or newer | [ad-break-skipper-0.2.6.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.6/ad-break-skipper-0.2.6.zip) |
-| Firefox for desktop, version 140 or newer | [ad-break-skipper-0.2.6-firefox.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.6/ad-break-skipper-0.2.6-firefox.zip) |
+| Chrome, Edge, Brave, and other Chromium browsers, version 120 or newer | [ad-break-skipper-0.2.7.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.7/ad-break-skipper-0.2.7.zip) |
+| Firefox for desktop, version 140 or newer | [ad-break-skipper-0.2.7-firefox.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.7/ad-break-skipper-0.2.7-firefox.zip) |
 
 See [Compatibility](#compatibility) for other browsers.
 
@@ -21,7 +21,7 @@ See [Compatibility](#compatibility) for other browsers.
 
 ### Install
 
-1. **[Download ad-break-skipper-0.2.6.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.6/ad-break-skipper-0.2.6.zip)**.
+1. **[Download ad-break-skipper-0.2.7.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.7/ad-break-skipper-0.2.7.zip)**.
 2. Unzip it into a folder that you will keep. The browser loads the extension from that folder at every start.
 3. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
 4. Turn on **Developer mode**.
@@ -49,7 +49,7 @@ below after each restart.
 
 ### Install
 
-1. **[Download ad-break-skipper-0.2.6-firefox.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.6/ad-break-skipper-0.2.6-firefox.zip)**. Do not unzip it.
+1. **[Download ad-break-skipper-0.2.7-firefox.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.7/ad-break-skipper-0.2.7-firefox.zip)**. Do not unzip it.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on** and pick the ZIP.
 4. On the page that opens, read what data the extension uses and click **Agree and turn on**. If Firefox asks for access to
