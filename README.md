@@ -6,26 +6,83 @@ same broadcast, then switches back to live.
 This is an early version, called "Twitch Ad Block" before 0.2.3. It has worked on real ads at the start of a stream and in
 the middle of one, including breaks of more than 3 minutes.
 
-It should work in Chrome, Edge, Brave and other Chromium browsers, version 120 or newer. It has been tried in Chrome and Brave.
+## Pick your version
 
-## Install
+There are two ZIPs. They contain the same extension, but each one works only in its own family of browsers.
 
-1. **[Download the ZIP](https://github.com/amritrai123/twitch-adblock-extension/archive/main.zip)** and unzip it
-   somewhere permanent. The browser loads the extension from that folder at every start.
-2. Open `chrome://extensions`, `edge://extensions` or `brave://extensions`.
-3. Turn on **Developer mode**.
-4. Click **Load unpacked** and pick the `extension` folder inside the unzipped folder.
-5. On the page that opens, read what data the extension uses and click **Agree and turn on**. It does nothing on Twitch
+| Your browser | ZIP to use |
+|---|---|
+| Chrome, Edge, Brave, and other Chromium browsers, version 120 or newer | [ad-break-skipper-0.2.6.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.6/ad-break-skipper-0.2.6.zip) |
+| Firefox for desktop, version 140 or newer | [ad-break-skipper-0.2.6-firefox.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.6/ad-break-skipper-0.2.6-firefox.zip) |
+
+See [Compatibility](#compatibility) for other browsers.
+
+## Chrome, Edge, and Brave version
+
+### Install
+
+1. **[Download ad-break-skipper-0.2.6.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.6/ad-break-skipper-0.2.6.zip)**.
+2. Unzip it into a folder that you will keep. The browser loads the extension from that folder at every start.
+3. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions`.
+4. Turn on **Developer mode**.
+5. Click **Load unpacked** and pick the folder that contains `manifest.json`.
+6. On the page that opens, read what data the extension uses and click **Agree and turn on**. It does nothing on Twitch
    until you do.
-6. Turn off any other Twitch ad blocker. Two at once conflict with each other.
-7. Refresh any open Twitch tabs.
+7. Turn off any other Twitch ad blocker. Two at once conflict with each other.
+8. Refresh any open Twitch tabs.
 
-## Update
+### Update
 
-The extension does not update itself. Download the ZIP again, replace the old folder, click the reload icon on the
-extension's card, and refresh your Twitch tabs.
+The extension does not update itself.
+
+1. Download the new ZIP.
+2. Replace the files in your old folder with the new ones. If you installed 0.2.5 or older, that is the folder named `extension`.
+3. Click the reload icon on the extension's card.
+4. Refresh your Twitch tabs.
 
 When you update from 0.2.4 or older, the extension stays off until you click **Agree and turn on**.
+
+## Firefox version
+
+Mozilla has not signed this version yet, so **Firefox removes it every time you close the browser**. Repeat the steps
+below after each restart.
+
+### Install
+
+1. **[Download ad-break-skipper-0.2.6-firefox.zip](https://github.com/amritrai123/twitch-adblock-extension/releases/download/v0.2.6/ad-break-skipper-0.2.6-firefox.zip)**. Do not unzip it.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on** and pick the ZIP.
+4. On the page that opens, read what data the extension uses and click **Agree and turn on**. If Firefox asks for access to
+   twitch.tv, allow it.
+5. Turn off any other Twitch ad blocker.
+6. Refresh any open Twitch tabs.
+
+### Update
+
+Download the new Firefox ZIP and load it the same way.
+
+### What has been tested
+
+The Firefox version works on live Twitch streams with simulated ad breaks. It has not been watched during a real ad break yet.
+
+## Compatibility
+
+The two ZIPs differ only in `manifest.json`, the file that tells the browser how to run the extension. **They are not
+interchangeable:**
+
+- **The Firefox ZIP does not work in Chrome, Edge, or Brave.** These browsers load it, but it never starts.
+- **The Chrome ZIP does not work in Firefox.** Firefox refuses to install it.
+
+| Browser | Chrome ZIP | Firefox ZIP |
+|---|---|---|
+| Chrome, Edge, Brave | Works, tested in version 159 | Does nothing |
+| Opera, Vivaldi, and other Chromium browsers | Should work, not tested | Does not work |
+| Firefox for desktop | Refused | Works, tested in version 162 |
+| Browsers based on Firefox 140 or newer, such as LibreWolf, Waterfox, Zen, and Floorp | Does not work | Should work, not tested |
+| Firefox for Android | Does not work | Not supported |
+| Safari | Does not work | Does not work |
+
+You can have both versions installed at the same time in different browsers. Each browser keeps its own setting.
 
 ## Turn it off
 
@@ -51,9 +108,11 @@ Leave the tab open, press F12, open **Console** and type `Twitch Ad Block` in th
 those lines and the channel name. If there are no lines, the extension is not running in that tab. Click its
 toolbar button to check that it is on, then refresh the tab and try again.
 
-## Tests
+## Tests and build
 
 `node --test test/adblock.test.js`
+
+`python build.py` runs the tests and builds both ZIPs from `extension/`.
 
 ---
 

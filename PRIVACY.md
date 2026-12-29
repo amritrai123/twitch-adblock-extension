@@ -17,6 +17,9 @@ After you install it, the extension opens a page that explains what it reads and
 you click "Agree and turn on". To change your mind, click the extension's toolbar button, choose "Turn off", then
 refresh any open Twitch tabs.
 
+When you install it, Firefox also says that the extension collects browsing activity and website content. That is the
+channel name and the ID of its recording, which are sent to Twitch as described below.
+
 ## What it reads in your browser
 
 - **The channel you are watching and the stream's playlist** (the list of video pieces the player loads). It needs these
@@ -41,7 +44,8 @@ can see your IP address and browser type. Twitch handles what it receives under 
 
 ## What it stores
 
-The extension saves one setting on your device: whether you agreed. Removing the extension deletes it.
+The extension saves two settings on your device: whether you agreed, and whether it has already opened its consent page.
+Removing the extension deletes them.
 
 While a stream is open, the extension keeps its playlist in memory, and this is gone when you close the tab.
 
